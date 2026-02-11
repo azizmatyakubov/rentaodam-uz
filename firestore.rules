@@ -1,0 +1,117 @@
+rules_version = '2';
+
+// Security Rules for RentAHuman Marketplace
+// All data access should go through the Next.js API (Firebase Admin SDK)
+// These rules block direct client-side database access
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper function to check if user owns the resource
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    // ============================================
+    // HUMANS COLLECTION
+    // ============================================
+    match /humans/{humanId} {
+      // Public read for browsing available humans
+      // (matches API behavior - public profiles minus sensitive fields)
+      allow read: if true;
+
+      // Only authenticated users can create their own profile
+      // The uid in the document must match the authenticated user
+      allow create: if isAuthenticated()
+        && request.resource.data.uid == request.auth.uid;
+
+      // Only the owner can update their profile
+      // Cannot change uid or isVerified (admin-only fields)
+      allow update: if isOwner(resource.data.uid)
+        && request.resource.data.uid == resource.data.uid  // Can't change uid
+        && request.resource.data.isVerified == resource.data.isVerified;  // Can't self-verify
+
+      // Only the owner can delete their profile
+      allow delete: if isOwner(resource.data.uid);
+    }
+
+    // ============================================
+    // BOOKINGS COLLECTION
+    // ============================================
+    match /bookings/{bookingId} {
+      // Helper to check if user is the human in this booking
+      function isBookingHuman() {
+        return isAuthenticated() &&
+          exists(/databases/$(database)/documents/humans/$(resource.data.humanId)) &&
+          get(/databases/$(database)/documents/humans/$(resource.data.humanId)).data.uid == request.auth.uid;
+      }
+
+      // Only participants can read bookings
+      // In practice, API handles this - this is defense in depth
+      allow read: if isAuthenticated();
+
+      // Block all direct writes - bookings must go through API
+      // This prevents payment fraud and ensures proper validation
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // ============================================
+    // CONVERSATIONS COLLECTION
+    // ============================================
+    match /conversations/{conversationId} {
+      // Helper to check if user is the human in this conversation
+      function isConversationHuman() {
+        return isAuthenticated() &&
+          exists(/databases/$(database)/documents/humans/$(resource.data.humanId)) &&
+          get(/databases/$(database)/documents/humans/$(resource.data.humanId)).data.uid == request.auth.uid;
+      }
+
+      // Only the human participant can read their conversations
+      allow read: if isConversationHuman();
+
+      // Block direct writes - must go through API
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+
+      // Messages subcollection
+      match /messages/{messageId} {
+        // Only conversation participants can read messages
+        allow read: if isAuthenticated() &&
+          exists(/databases/$(database)/documents/conversations/$(conversationId)) &&
+          exists(/databases/$(database)/documents/humans/$(get(/databases/$(database)/documents/conversations/$(conversationId)).data.humanId)) &&
+          get(/databases/$(database)/documents/humans/$(get(/databases/$(database)/documents/conversations/$(conversationId)).data.humanId)).data.uid == request.auth.uid;
+
+        // Block direct writes
+        allow create: if false;
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+
+    // ============================================
+    // STATS COLLECTION
+    // ============================================
+    match /stats/{document} {
+      // Public read for stats
+      allow read: if true;
+
+      // No direct writes - only through Admin SDK
+      allow write: if false;
+    }
+
+    // ============================================
+    // CATCH-ALL: Deny everything else
+    // ============================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

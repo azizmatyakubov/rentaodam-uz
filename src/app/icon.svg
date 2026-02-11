@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f97316;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#ea580c;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- Background circle -->
+  <circle cx="256" cy="256" r="240" fill="#18181b"/>
+  <!-- Mechanical arm -->
+  <g fill="url(#grad)">
+    <!-- Upper arm -->
+    <rect x="200" y="120" width="50" height="120" rx="10"/>
+    <!-- Joint -->
+    <circle cx="225" cy="240" r="30"/>
+    <!-- Forearm -->
+    <rect x="200" y="240" width="50" height="100" rx="10"/>
+    <!-- Wrist joint -->
+    <circle cx="225" cy="340" r="25"/>
+    <!-- Hand base -->
+    <rect x="185" y="340" width="80" height="40" rx="8"/>
+    <!-- Fingers -->
+    <rect x="190" y="380" width="15" height="50" rx="5"/>
+    <rect x="212" y="380" width="15" height="60" rx="5"/>
+    <rect x="234" y="380" width="15" height="50" rx="5"/>
+  </g>
+  <!-- Circuit details -->
+  <g fill="none" stroke="#f97316" stroke-width="3" opacity="0.6">
+    <line x1="300" y1="150" x2="380" y2="150"/>
+    <line x1="380" y1="150" x2="380" y2="220"/>
+    <circle cx="380" cy="220" r="8" fill="#f97316"/>
+    <line x1="300" y1="280" x2="350" y2="280"/>
+    <line x1="350" y1="280" x2="350" y2="350"/>
+    <circle cx="350" cy="350" r="8" fill="#f97316"/>
+  </g>
+</svg>

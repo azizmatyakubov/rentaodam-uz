@@ -1,0 +1,77 @@
+steps:
+  # Build the Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '--build-arg'
+      - 'NEXT_PUBLIC_FIREBASE_API_KEY=${_FIREBASE_API_KEY}'
+      - '--build-arg'
+      - 'NEXT_PUBLIC_FIREBASE_APP_ID=${_FIREBASE_APP_ID}'
+      - '--build-arg'
+      - 'NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=${_PROJECT_ID}.firebaseapp.com'
+      - '--build-arg'
+      - 'NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=${_FIREBASE_SENDER_ID}'
+      - '--build-arg'
+      - 'NEXT_PUBLIC_FIREBASE_PROJECT_ID=${_PROJECT_ID}'
+      - '--build-arg'
+      - 'NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=${_PROJECT_ID}.firebasestorage.app'
+      - '-t'
+      - 'us-west1-docker.pkg.dev/${_PROJECT_ID}/rentahuman/app:${SHORT_SHA}'
+      - '-t'
+      - 'us-west1-docker.pkg.dev/${_PROJECT_ID}/rentahuman/app:latest'
+      - '.'
+
+  # Push the image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'us-west1-docker.pkg.dev/${_PROJECT_ID}/rentahuman/app:${SHORT_SHA}'
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'us-west1-docker.pkg.dev/${_PROJECT_ID}/rentahuman/app:latest'
+
+  # Deploy to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'rentahuman'
+      - '--image'
+      - 'us-west1-docker.pkg.dev/${_PROJECT_ID}/rentahuman/app:${SHORT_SHA}'
+      - '--region'
+      - 'us-west1'
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'
+      - '--memory'
+      - '512Mi'
+      - '--cpu'
+      - '1'
+      - '--min-instances'
+      - '0'
+      - '--max-instances'
+      - '10'
+      - '--set-env-vars'
+      - 'NODE_ENV=production,NEXT_PUBLIC_FIREBASE_PROJECT_ID=${_PROJECT_ID},NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=${_PROJECT_ID}.firebaseapp.com,NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=${_PROJECT_ID}.firebasestorage.app,NEXT_PUBLIC_FIREBASE_API_KEY=${_FIREBASE_API_KEY},NEXT_PUBLIC_FIREBASE_APP_ID=${_FIREBASE_APP_ID},NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=${_FIREBASE_SENDER_ID}'
+      - '--set-secrets'
+      - 'FIREBASE_SERVICE_ACCOUNT_KEY_BASE64=firebase-service-account:latest'
+      - '--service-account'
+      - 'rentahuman-run@rentahuman-prod.iam.gserviceaccount.com'
+
+substitutions:
+  _PROJECT_ID: rentahuman-prod
+  # These values must be provided via Cloud Build trigger substitutions
+  # Do NOT hardcode API keys in this file
+  _FIREBASE_API_KEY: ''
+  _FIREBASE_APP_ID: ''
+  _FIREBASE_SENDER_ID: ''
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+images:
+  - 'us-west1-docker.pkg.dev/${_PROJECT_ID}/rentahuman/app:${SHORT_SHA}'
+  - 'us-west1-docker.pkg.dev/${_PROJECT_ID}/rentahuman/app:latest'

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "rentahuman": {
+      "command": "node",
+      "args": ["/Users/alexander/Documents/human-rental-marketplace/mcp/dist/index.js"],
+      "env": {
+        "RENTAHUMAN_MOCK_MODE": "false"
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background circle -->
+  <circle cx="100" cy="100" r="95" fill="#18181B" stroke="#F97316" stroke-width="3"/>
+  
+  <!-- Uzbekistan flag colors stripe -->
+  <rect x="20" y="80" width="160" height="8" fill="#1EB53A"/>
+  <rect x="20" y="88" width="160" height="4" fill="#FFFFFF"/>
+  <rect x="20" y="92" width="160" height="8" fill="#0099B5"/>
+  
+  <!-- Person icon (odam) -->
+  <circle cx="100" cy="55" r="20" fill="#F97316"/>
+  <path d="M60 140 Q60 110 100 110 Q140 110 140 140" fill="#F97316"/>
+  
+  <!-- Robot elements -->
+  <rect x="85" y="48" width="8" height="4" rx="1" fill="#18181B"/>
+  <rect x="107" y="48" width="8" height="4" rx="1" fill="#18181B"/>
+  <path d="M90 60 Q100 68 110 60" stroke="#18181B" stroke-width="2" fill="none"/>
+  
+  <!-- AI/Robot antenna -->
+  <line x1="100" y1="35" x2="100" y2="25" stroke="#F97316" stroke-width="3"/>
+  <circle cx="100" cy="22" r="5" fill="#F97316"/>
+  
+  <!-- "RentAOdam" text arc would go here in production -->
+  <text x="100" y="170" text-anchor="middle" fill="#F97316" font-family="monospace" font-size="14" font-weight="bold">RentAOdam.uz</text>
+</svg>
